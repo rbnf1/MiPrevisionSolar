@@ -1,0 +1,108 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MiPrevisiónSolar",
+        "description": "Crea la clave en miprevisionsolar.es, en Ajustes → Home Assistant, y pégala aquí.",
+        "data": {
+          "api_key": "Clave de API",
+          "url": "Dirección de la web"
+        },
+        "data_description": {
+          "url": "Déjala como está salvo que te diga otra cosa."
+        }
+      },
+      "installation": {
+        "title": "Elige la instalación",
+        "data": {
+          "installation": "Instalación"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Clave nueva",
+        "description": "La clave ya no funciona. Crea otra en la web y pégala aquí.",
+        "data": {
+          "api_key": "Clave de API"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "La clave no es válida o se ha revocado.",
+      "cannot_connect": "No se pudo conectar con la web.",
+      "no_installations": "Tu cuenta no tiene instalaciones guardadas. Crea una en la web."
+    },
+    "abort": {
+      "already_configured": "Esta instalación ya está añadida.",
+      "reauth_successful": "Clave actualizada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Mandar la producción real",
+        "description": "Si eliges el sensor de energía diaria de tu inversor (se pone a 0 cada día), cada noche mando los kWh a la web y la previsión se ajusta a tu instalación. Hacen falta 3 días como mínimo.",
+        "data": {
+          "production_sensor": "Sensor de producción diaria",
+          "send_time": "Hora de envío"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "energy_today": {
+        "name": "Previsión hoy"
+      },
+      "energy_tomorrow": {
+        "name": "Previsión mañana"
+      },
+      "energy_remaining_today": {
+        "name": "Lo que queda hoy"
+      },
+      "energy_next_7_days": {
+        "name": "Próximos 7 días"
+      },
+      "energy_current_hour": {
+        "name": "Esta hora"
+      },
+      "energy_next_hour": {
+        "name": "Próxima hora"
+      },
+      "power_now": {
+        "name": "Potencia prevista ahora"
+      },
+      "peak_power_today": {
+        "name": "Pico hoy"
+      },
+      "peak_time_today": {
+        "name": "Hora del pico hoy"
+      },
+      "best_start_today": {
+        "name": "Mejores horas hoy: inicio"
+      },
+      "best_end_today": {
+        "name": "Mejores horas hoy: fin"
+      },
+      "best_start_tomorrow": {
+        "name": "Mejores horas mañana: inicio"
+      },
+      "best_end_tomorrow": {
+        "name": "Mejores horas mañana: fin"
+      },
+      "export_today": {
+        "name": "Excedente previsto hoy"
+      },
+      "battery_full_today": {
+        "name": "Batería llena hoy a las"
+      },
+      "battery_max_today": {
+        "name": "Carga máxima de batería hoy"
+      }
+    },
+    "binary_sensor": {
+      "good_time_now": {
+        "name": "Buena hora para consumir"
+      }
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MiPrevisiónSolar",
+        "description": "Create the key at miprevisionsolar.es, in Settings → Home Assistant, and paste it here.",
+        "data": {
+          "api_key": "API key",
+          "url": "Website address"
+        },
+        "data_description": {
+          "url": "Leave as is unless told otherwise."
+        }
+      },
+      "installation": {
+        "title": "Choose the installation",
+        "data": {
+          "installation": "Installation"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New key",
+        "description": "The key no longer works. Create a new one on the website and paste it here.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The key is invalid or was revoked.",
+      "cannot_connect": "Could not connect to the website.",
+      "no_installations": "Your account has no saved installations. Create one on the website."
+    },
+    "abort": {
+      "already_configured": "This installation is already added.",
+      "reauth_successful": "Key updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Send actual production",
+        "description": "If you pick your inverter's daily energy sensor (resets every day), every night the kWh are sent to the website and the forecast adapts to your system. At least 3 days are needed.",
+        "data": {
+          "production_sensor": "Daily production sensor",
+          "send_time": "Send time"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "energy_today": {
+        "name": "Forecast today"
+      },
+      "energy_tomorrow": {
+        "name": "Forecast tomorrow"
+      },
+      "energy_remaining_today": {
+        "name": "Remaining today"
+      },
+      "energy_next_7_days": {
+        "name": "Next 7 days"
+      },
+      "energy_current_hour": {
+        "name": "This hour"
+      },
+      "energy_next_hour": {
+        "name": "Next hour"
+      },
+      "power_now": {
+        "name": "Estimated power now"
+      },
+      "peak_power_today": {
+        "name": "Peak power today"
+      },
+      "peak_time_today": {
+        "name": "Peak time today"
+      },
+      "best_start_today": {
+        "name": "Best hours today: start"
+      },
+      "best_end_today": {
+        "name": "Best hours today: end"
+      },
+      "best_start_tomorrow": {
+        "name": "Best hours tomorrow: start"
+      },
+      "best_end_tomorrow": {
+        "name": "Best hours tomorrow: end"
+      },
+      "export_today": {
+        "name": "Expected export today"
+      },
+      "battery_full_today": {
+        "name": "Battery full today at"
+      },
+      "battery_max_today": {
+        "name": "Max battery charge today"
+      }
+    },
+    "binary_sensor": {
+      "good_time_now": {
+        "name": "Good time to use power"
+      }
+    }
+  }
+}
