@@ -23,7 +23,7 @@ def fc():
             tot += k
             hours.append({"time": f"{d}T{h:02d}:00", "kwh": k, "battery_pct": None})
         days.append({"date": str(d), "kwh": tot, "peak_kw": 1.5, "peak_time": "12:00", "best_start": "00:00", "best_end": "23:59",
-                     "cloud_cover_pct": 10, "export_kwh": 3.2, "battery_full_at": None, "battery_max_pct": None, "appliances": []})
+                     "cloud_cover_pct": 10, "export_kwh": 3.2, "battery_full_at": None, "battery_max_pct": None, "appliances": [{"id": "washer", "name": "Lavadora", "start": "12:00", "end": "14:00", "solar_pct": 95}]})
     return {"generated_at": "x", "timezone": "Europe/Madrid", "installation": {"name": "Casa", "kwp": 5, "battery_kwh": None, "location": {}},
             "today": days[0], "tomorrow": days[1], "next_7_days_kwh": 31.5, "days": days, "hours": hours, "calibration": None}
 
@@ -69,6 +69,9 @@ async def test_sensors_and_energy(hass, aioclient_mock):
     assert f["wh_hours"][datetime(d.year, d.month, d.day, 8, tzinfo=TZ).isoformat()] == 0
     assert f["wh_hours"][datetime(d.year, d.month, d.day, 9, tzinfo=TZ).isoformat()] == 1500  # la marca de las 10:00 es lo de 9 a 10
     assert len(f["wh_hours"]) == 72
+    ap = hass.states.get("sensor.casa_lavadora_today")
+    assert ap is not None and ap.attributes["solar_pct"] == 95 and ap.attributes["end"] == "14:00"
+    assert hass.states.get("sensor.casa_lavadora_tomorrow") is not None
 
 async def test_daily_send(hass, aioclient_mock):
     await hass.config.async_set_time_zone("Europe/Madrid")

@@ -97,6 +97,12 @@
       },
       "battery_max_today": {
         "name": "Carga máxima de batería hoy"
+      },
+      "appliance_today": {
+        "name": "{name} hoy"
+      },
+      "appliance_tomorrow": {
+        "name": "{name} mañana"
       }
     },
     "binary_sensor": {

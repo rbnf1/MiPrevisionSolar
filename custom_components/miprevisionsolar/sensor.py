@@ -105,9 +105,17 @@ SENSORS: tuple[MpsSensorDescription, ...] = (
 async def async_setup_entry(hass: HomeAssistant, entry: MpsConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:
     coordinator = entry.runtime_data
     has_battery = bool((coordinator.data.raw.get("installation") or {}).get("battery_kwh"))
-    async_add_entities(
+    entities: list[SensorEntity] = [
         MpsSensor(coordinator, d) for d in SENSORS if has_battery or not d.key.startswith("battery_")
-    )
+    ]
+    # Una pareja de sensores (hoy y mañana) por cada aparato que tenga la instalación en la web
+    seen: set[str] = set()
+    for d in coordinator.data.raw.get("days") or []:
+        for a in d.get("appliances") or []:
+            if a.get("id") and a["id"] not in seen:
+                seen.add(a["id"])
+                entities += [MpsApplianceSensor(coordinator, a["id"], a.get("name") or a["id"], n) for n in (0, 1)]
+    async_add_entities(entities)
 
 
 class MpsSensor(MpsEntity, SensorEntity):
@@ -125,3 +133,30 @@ class MpsSensor(MpsEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         f = self.entity_description.attrs
         return f(self.coordinator.data) if f else None
+
+
+class MpsApplianceSensor(MpsEntity, SensorEntity):
+    """Hora recomendada para poner un aparato hoy o mañana (la que más aprovecha el sol)."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_icon = "mdi:washing-machine"
+
+    def __init__(self, coordinator, app_id: str, name: str, offset: int) -> None:
+        super().__init__(coordinator, f"appliance_{app_id}_{offset}")
+        self._app_id, self._offset = app_id, offset
+        self._attr_translation_key = "appliance_today" if offset == 0 else "appliance_tomorrow"
+        self._attr_translation_placeholders = {"name": name}
+
+    def _plan(self) -> dict[str, Any]:
+        d = self.coordinator.data.day(self._offset) or {}
+        return next((a for a in d.get("appliances") or [] if a.get("id") == self._app_id), {})
+
+    @property
+    def native_value(self) -> datetime | None:
+        f = self.coordinator.data
+        return f.at(self._plan().get("start"), f.today() + timedelta(days=self._offset))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        a = self._plan()
+        return {"start": a.get("start"), "end": a.get("end"), "solar_pct": a.get("solar_pct")}

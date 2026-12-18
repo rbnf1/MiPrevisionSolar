@@ -4,6 +4,7 @@ Previsión de producción solar de tu instalación de [miprevisionsolar.es](http
 
 ## Qué trae
 - Sensores: previsión de hoy, de mañana, lo que queda hoy, próximos 7 días, esta hora, la próxima hora, potencia prevista ahora, pico y hora del pico, mejores horas de hoy y mañana, excedente previsto y, si tienes batería, a qué hora se llena.
+- Para cada aparato que tengas en la web (lavadora, lavavajillas…), la mejor hora para ponerlo hoy y mañana, con el porcentaje que saldrá del sol.
 - `binary_sensor` **Buena hora para consumir**: encendido dentro de las mejores horas solares de hoy. Sirve para encender el termo, la lavadora o cargar el coche.
 - Previsión en el **panel de Energía** (Ajustes → Paneles → Energía → Producción solar → Previsión de producción).
 - Opcional: cada noche manda la producción real de tu inversor para que la previsión se ajuste a tu instalación.
