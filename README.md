@@ -10,7 +10,11 @@ Previsión de producción solar de tu instalación de [miprevisionsolar.es](http
 - Opcional: cada noche manda la producción real de tu inversor para que la previsión se ajuste a tu instalación.
 
 ## Instalar
-**Con HACS:** HACS → menú ⋮ → Repositorios personalizados → pega `https://github.com/rbnf1/MiPrevisionSolar` y elige «Integración». Busca MiPrevisiónSolar e instálala.
+**Con HACS:** pulsa este botón y luego «Descargar»:
+
+[![Abrir en HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rbnf1&repository=MiPrevisionSolar&category=integration)
+
+Si no te funciona el botón: HACS → menú ⋮ → Repositorios personalizados → pega `https://github.com/rbnf1/MiPrevisionSolar` y elige «Integración». Busca MiPrevisiónSolar e instálala.
 
 **A mano:** copia la carpeta `custom_components/miprevisionsolar` dentro de la carpeta `config/custom_components/` de Home Assistant.
 

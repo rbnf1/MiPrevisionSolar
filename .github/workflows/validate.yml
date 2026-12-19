@@ -1,5 +1,10 @@
 name: Validar
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
 jobs:
   hacs:
     runs-on: ubuntu-latest
@@ -7,7 +12,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          ignore: brands
   hassfest:
     runs-on: ubuntu-latest
     steps:
