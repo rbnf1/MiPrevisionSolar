@@ -1,6 +1,10 @@
 {
   "domain": "miprevisionsolar",
   "name": "MiPrevisiónSolar",
+  "categories": [
+    "energy.solar_batteries",
+    "weather_alerts.forecasts"
+  ],
   "codeowners": [
     "@rbnf1"
   ],
