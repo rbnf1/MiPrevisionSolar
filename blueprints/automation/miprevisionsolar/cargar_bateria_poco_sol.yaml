@@ -1,0 +1,210 @@
+blueprint:
+  name: Cargar la batería si mañana hay poco sol
+  description: >-
+    Usa la previsión de MiPrevisiónSolar para decidir cada noche si cargar la
+    batería desde la red en las horas baratas.
+
+
+    A la **hora de inicio** mira cuántos kWh se esperan para el próximo día de
+    sol. Si son menos del mínimo que elijas, ejecuta tu acción de **cargar**.
+    Para con tu acción de **parar** cuando la batería llega al objetivo o
+    cuando acaba la franja, lo que pase antes.
+
+
+    Si la hora de inicio es antes de las 12:00 (por ejemplo, las 00:00 del
+    valle), se mira la previsión de hoy, porque el día de sol ya ha empezado.
+    Si es por la tarde o noche, se mira la de mañana.
+
+
+    La orden de cargar depende de tu inversor (Huawei, Victron, Growatt,
+    Deye…): elige la acción de su integración, por ejemplo poner el modo de
+    carga forzada o subir la reserva mínima de la batería.
+  domain: automation
+  author: MiPrevisiónSolar
+  homeassistant:
+    min_version: 2024.10.0
+  source_url: https://github.com/rbnf1/MiPrevisionSolar/blob/main/blueprints/automation/miprevisionsolar/cargar_bateria_poco_sol.yaml
+  input:
+    prevision:
+      name: Previsión
+      icon: mdi:solar-power-variant
+      input:
+        forecast_today:
+          name: Previsión de hoy
+          description: El sensor «Previsión hoy» de MiPrevisiónSolar.
+          selector:
+            entity:
+              filter:
+                - integration: miprevisionsolar
+                  domain: sensor
+                  device_class: energy
+        forecast_tomorrow:
+          name: Previsión de mañana
+          description: El sensor «Previsión mañana» de MiPrevisiónSolar.
+          selector:
+            entity:
+              filter:
+                - integration: miprevisionsolar
+                  domain: sensor
+                  device_class: energy
+        min_kwh:
+          name: Cargar si se esperan menos de
+          description: >-
+            Si la previsión del día es menor que esto, se carga la batería.
+            Un buen punto de partida es lo que gasta tu casa en un día.
+          default: 8
+          selector:
+            number:
+              min: 0
+              max: 200
+              step: 0.5
+              unit_of_measurement: kWh
+              mode: box
+    franja:
+      name: Franja de carga
+      icon: mdi:clock-outline
+      input:
+        start_time:
+          name: Empezar a cargar a las
+          description: Inicio de las horas baratas. En la tarifa 2.0TD el valle empieza a las 00:00.
+          default: "00:00:00"
+          selector:
+            time: {}
+        end_time:
+          name: Dejar de cargar a las
+          description: Fin de las horas baratas. En la tarifa 2.0TD el valle acaba a las 08:00.
+          default: "07:45:00"
+          selector:
+            time: {}
+    bateria:
+      name: Batería
+      icon: mdi:battery-charging
+      input:
+        battery_soc:
+          name: Carga de la batería (opcional)
+          description: >-
+            El sensor de porcentaje de tu batería. Si lo eliges, no se carga
+            si ya está por encima del objetivo y se para al llegar a él.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: sensor
+                  device_class: battery
+        target_soc:
+          name: Cargar hasta
+          default: 80
+          selector:
+            number:
+              min: 10
+              max: 100
+              step: 5
+              unit_of_measurement: "%"
+              mode: slider
+    acciones:
+      name: Qué hacer
+      icon: mdi:flash
+      input:
+        charge_action:
+          name: Acción para cargar
+          description: >-
+            Lo que pone tu inversor a cargar de la red. Por ejemplo, con la
+            integración Huawei Solar, la acción huawei_solar.forcible_charge_soc.
+            Puedes añadir también un aviso al móvil.
+          default: []
+          selector:
+            action: {}
+        stop_action:
+          name: Acción para parar
+          description: >-
+            Lo que devuelve el inversor a su modo normal. Se ejecuta siempre al
+            final de la franja, aunque esa noche no se haya cargado, para
+            asegurarse de que no se queda cargando de la red.
+          default: []
+          selector:
+            action: {}
+
+mode: queued
+max_exceeded: silent
+
+trigger_variables:
+  soc_entity: !input battery_soc
+  target: !input target_soc
+
+triggers:
+  - trigger: time
+    at: !input start_time
+    id: start
+  - trigger: template
+    value_template: >-
+      {{ soc_entity not in ['', none] and is_number(states(soc_entity))
+         and states(soc_entity) | float >= target | float }}
+    id: full
+  - trigger: time
+    at: !input end_time
+    id: end
+
+variables:
+  forecast_today: !input forecast_today
+  forecast_tomorrow: !input forecast_tomorrow
+  min_kwh: !input min_kwh
+  forecast_entity: "{{ forecast_tomorrow if now().hour >= 12 else forecast_today }}"
+  kwh: "{{ states(forecast_entity) | float(none) }}"
+  soc: "{{ states(soc_entity) | float(none) if soc_entity not in ['', none] else none }}"
+
+actions:
+  - choose:
+      - alias: Hora de inicio, decidir si cargar
+        conditions:
+          - condition: trigger
+            id: start
+        sequence:
+          - if:
+              - alias: Hay previsión y se espera poco sol
+                condition: template
+                value_template: "{{ kwh is number and kwh < min_kwh | float }}"
+              - alias: La batería no está ya en el objetivo
+                condition: template
+                value_template: "{{ soc is none or soc < target | float }}"
+            then:
+              - choose: []
+                default: !input charge_action
+              - action: logbook.log
+                data:
+                  name: MiPrevisiónSolar
+                  message: >-
+                    Se esperan {{ kwh }} kWh (mínimo {{ min_kwh }}): cargo la batería
+                    {%- if soc is not none %} desde el {{ soc | round(0) }} %{% endif %}.
+            else:
+              - action: logbook.log
+                data:
+                  name: MiPrevisiónSolar
+                  message: >-
+                    {%- if kwh is not number -%}
+                    Sin previsión disponible ({{ forecast_entity }}): no cargo.
+                    {%- elif soc is not none and soc >= target | float -%}
+                    La batería ya está al {{ soc | round(0) }} %: no cargo.
+                    {%- else -%}
+                    Se esperan {{ kwh }} kWh (mínimo {{ min_kwh }}): no hace falta cargar.
+                    {%- endif %}
+      - alias: Batería en el objetivo dentro de la franja, parar
+        conditions:
+          - condition: trigger
+            id: full
+          - condition: time
+            after: !input start_time
+            before: !input end_time
+        sequence:
+          - choose: []
+            default: !input stop_action
+          - action: logbook.log
+            data:
+              name: MiPrevisiónSolar
+              message: "Batería al {{ soc | round(0) }} %: paro la carga."
+      - alias: Fin de la franja, parar
+        conditions:
+          - condition: trigger
+            id: end
+        sequence:
+          - choose: []
+            default: !input stop_action
